@@ -49,6 +49,17 @@ public class GlobalExceptionHandler {
     /**
      * 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。
      */
+    @ExceptionHandler({org.springframework.security.access.AccessDeniedException.class})
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    ApiResponse<Void> denied() { return ApiResponse.fail("没有执行此操作的权限"); }
+
+    /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+    @ExceptionHandler({org.springframework.dao.OptimisticLockingFailureException.class,
+        jakarta.persistence.OptimisticLockException.class, TaskWorkflowConflict.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    ApiResponse<Void> conflict() { return ApiResponse.fail("任务版本或提交编号已变化，请刷新核对后再提交"); }
+
+    /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     ApiResponse<Void> unexpected(Exception exception) {

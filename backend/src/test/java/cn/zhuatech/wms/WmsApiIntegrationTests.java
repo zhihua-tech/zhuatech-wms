@@ -29,7 +29,7 @@ class WmsApiIntegrationTests {
             .andExpect(jsonPath("$.data[?(@.taskNo == 'WT202607270081')]").isNotEmpty());
         mvc.perform(patch("/api/wms/tasks/1").header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"status\":\"IN_PROGRESS\",\"completedQty\":32,\"remark\":\"拣选进度更新\"}"))
+                .content("{\"status\":\"IN_PROGRESS\",\"completedQty\":32,\"expectedRevision\":0,\"remark\":\"拣选进度更新\"}"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.completedQty").value(32));
     }
 
@@ -39,7 +39,10 @@ class WmsApiIntegrationTests {
     @Test void supervisorCanReadManagementDashboard() throws Exception {
         String token = login("supervisor", "Demo@2026", "SUPERVISOR");
         mvc.perform(get("/api/wms/dashboard").header("Authorization", "Bearer " + token))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.data.stats.inventoryAccuracy").value(99.72));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.stats.inventoryAccuracy").doesNotExist())
+            .andExpect(jsonPath("$.data.throughput.length()").value(24))
+            .andExpect(jsonPath("$.data.roster").isArray())
+            .andExpect(jsonPath("$.data.generatedAt").isNotEmpty());
         mvc.perform(get("/api/wms/inventory").header("Authorization", "Bearer " + token))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].locationCode").isNotEmpty());
     }

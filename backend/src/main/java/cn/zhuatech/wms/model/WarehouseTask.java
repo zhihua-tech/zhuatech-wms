@@ -2,6 +2,7 @@
 package cn.zhuatech.wms.model;
 
 import jakarta.persistence.*;
+import java.util.Objects;
 import java.time.LocalDateTime;
 
 /**
@@ -41,6 +42,33 @@ public class WarehouseTask extends BaseEntity {
     @Column(nullable = false) private Integer completedQty;
     @Column(length = 40) private String assignee;
     @Column(nullable = false) private LocalDateTime dueAt;
+    @Version private long revision;
+
+    @Column(name = "request_key", length = 32, unique = true, updatable = false)
+    private String requestKey;
+    @Column(name = "created_by", length = 64, updatable = false)
+    private String createdBy;
+    @Column(name = "first_owner", length = 40, updatable = false)
+    private String firstOwner;
+
+    /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+    public void identifyCreation(String key, String actor) {
+        if (getId() != null || createdBy != null) throw new IllegalStateException("不得重复标记来源");
+        requestKey = key;
+        createdBy = actor;
+        firstOwner = assignee;
+    }
+
+    /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+    public boolean sameCreation(String actor, Type requestedType, String site,
+          String zone, String fromLocation, String toLocation, String sku, String name,
+          String lot, int plan, String owner) {
+        return Objects.equals(createdBy, actor) && type == requestedType
+            && Objects.equals(warehouseName, site) && Objects.equals(zoneCode, zone)
+            && Objects.equals(sourceLocation, fromLocation) && Objects.equals(targetLocation, toLocation)
+            && Objects.equals(skuCode, sku) && Objects.equals(productName, name)
+            && Objects.equals(batchNo, lot) && plannedQty == plan && Objects.equals(firstOwner, owner);
+    }
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
     @Column(length = 200) private String remark;
@@ -67,14 +95,17 @@ public class WarehouseTask extends BaseEntity {
     /**
      * 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。
      */
-    public void update(Status status, Integer completedQty, String assignee, String remark) {
-        if (status == Status.IN_PROGRESS && startedAt == null) startedAt = LocalDateTime.now();
-        if (status == Status.COMPLETED) completedAt = LocalDateTime.now();
-        this.status = status;
-        if (completedQty != null) this.completedQty = Math.min(plannedQty, Math.max(0, completedQty));
-        if (assignee != null && !assignee.isBlank()) this.assignee = assignee;
-        if (remark != null) this.remark = remark;
+    public void update(Status next, int quantity, String owner, String note) {
+        if (next == Status.IN_PROGRESS && startedAt == null) startedAt = LocalDateTime.now();
+        if (next == Status.COMPLETED) completedAt = LocalDateTime.now();
+        status = next;
+        completedQty = quantity;
+        assignee = owner;
+        remark = note;
     }
+
+    /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+    public long getRevision() { return revision; }
     /**
      * 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。
      */

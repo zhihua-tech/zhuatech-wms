@@ -1,5 +1,11 @@
 [简体中文](README.md) | **English**
 
+## Warehouse tasks and handover
+
+Back up MySQL, stop legacy writers and run Flyway through V2__task_history.sql before upgrading the clients. Older tasks start at revision 0 without fabricated history. Warehouse leads assign tasks, operators scan or enter a task ID, SKU, lot or location using keyboard input, claim work, record cumulative progress and resolve exceptions before closing. Completion is not an inventory posting. History returns up to 100 changes per task.
+
+PATCH /api/wms/tasks/{id} requires expectedRevision from the list view. Reload on HTTP 409. Task creation accepts Idempotency-Key (32 lowercase hexadecimal digits). Use the same reference with the same request when retrying. The client preserves it within the creation dialog only. Requests without a key are not deduplicated. A report date controls scheduled receipt and wave progress and completed tasks, not the live backlog or inventory. Worker filters apply to worker rows in the CSV, not to site totals. Demo mode does not write to the warehouse database.
+
 ## WMS · Period-to-period exception review
 
 **Shared workstations:** Select **结束本次核算** to clear inputs, baseline, results and credentials from this tab. This does not log out of the main application. Access denial also clears the workspace. Remove any downloaded files separately.
